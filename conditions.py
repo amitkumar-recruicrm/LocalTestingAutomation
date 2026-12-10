@@ -15,6 +15,7 @@ candidate_data = pd.DataFrame({
     "locality" : ['','','length:100'],
     "city" : ['','','length:50'],
     "state" : ['','','length:50'],
+    "postal_code" : ['','','length:50'],
     "country" : ['','','length:50'],
     "slug" :      ['unique', 'notNull','mandatory'],
     "emailid"   : ['followsPattern:.*@.*[.].*:%_@%_.%_','',''],
@@ -22,6 +23,8 @@ candidate_data = pd.DataFrame({
     "willingtorelocate": ['datatype:int','',''],
     "genderid": ['dropdown:0,1,2,3,4','',''],
     "salarytype": ['dropdown:1,2,3,4,5','',''],
+    "profilelinkedin": ['correctProfilelinkedin','',''],
+    "formatted_profile_linkedin": ['correctFPLinkedin','',''],
     "currentsalary": ['datatype:float','',''],
     "salaryexpectation": ['datatype:float','',''],
     "noticeperiod": ['datatype:int','',''],
@@ -36,9 +39,11 @@ candidate_data = pd.DataFrame({
     "accountid": ['notNull','mandatory','dropdown:'+",".join(dfs["Account_plan"]["accountid"].astype(str).tolist())],
 })
 
+
 candidate_custom_field_data = pd.DataFrame({
     "import_slug" : ['notNull','mandatory'],
     "candidate_id" : ['notNull','mandatory'], 
+    "accountid" : ['notNull','mandatory']
 })
 
 company_data = pd.DataFrame({
@@ -46,7 +51,12 @@ company_data = pd.DataFrame({
     "slug" : ['unique', 'notNull','mandatory'],
     "industryid" : ['datatype:int', '',''],
     "companyname" : ['mandatory', 'notNull','length:300'],
+    "profilelinkedin": ['correctProfilelinkedin','',''],
+    "formatted_profile_linkedin": ['correctFPLinkedin','',''],
     "address": ['length:500','',''],
+    "state" : ['','','length:50'],
+    "country" : ['','','length:50'],
+    "postal_code" : ['','','length:50'],
     "createdon": ['notNull','mandatory','followsCondition:createdon<=updatedon'],
     "updatedon": ['notNull','mandatory','date'],
     "createdby": ['notNull','mandatory','dropdown:'+",".join(dfs["user_details"]["id"].astype(str).tolist())],
@@ -67,6 +77,11 @@ contact_data = pd.DataFrame({
     "firstname" : ['notNull','mandatory','length:60'],
     "lastname" : ['','','length:60'],
     "city" : ['','','length:50'],
+    "state" : ['','','length:50'],
+    "country" : ['','','length:50'],
+    "postal_code" : ['','','length:50'],
+    "profilelinkedin": ['correctProfilelinkedin','',''],
+    "formatted_profile_linkedin": ['correctFPLinkedin','',''],
     "slug" :      ['unique', 'notNull','mandatory'],
     "email"   : ['followsPattern:.*@.*[.].*:%_@%_.%','',''],
     "contactnumber" : ['followsPattern:[0-9]+:%[0-9]%','',''],
@@ -92,7 +107,7 @@ job_data = pd.DataFrame({
     "city" : ['','','length:50'],
     "state" : ['','','length:50'],
     "country" : ['','','length:50'],
-    "postalcode" : ['','','length:20'],
+    "postalcode" : ['','','length:50'],
     "slug" :      ['unique', 'notNull','mandatory'],
     "designation": ['length:100','',''],
     "address": ['length:500','',''],
@@ -103,6 +118,7 @@ job_data = pd.DataFrame({
     "maxexperienceinyears": ['datatype:int','',''],
     "annualsalarymin": ['datatype:float','',''],
     "annualsalarymax": ['datatype:float','',''],
+    "remote": ['dropdown:0,1,2','',''],
     "jobstatus": ['notNull','mandatory','dropdown:'+",".join(dfs["job_status_mapping"]["id"].astype(str).tolist())],
     "createdon": ['notNull','mandatory','followsCondition:createdon<=updatedon'],
     "updatedon": ['notNull','mandatory','date'],
@@ -175,6 +191,43 @@ note_data = pd.DataFrame({
     "accountid": ['notNull','mandatory','dropdown:'+",".join(dfs["Account_plan"]["accountid"].astype(str).tolist())],
 })
 
+meeting_data = pd.DataFrame({
+    "relatedto" : ['notNull','mandatory',''],
+    "relatedtotypeid" : ['notNull','mandatory','dropdown:2,3,4,5,11'],
+    "relatedtoname" : ['notNull','mandatory',''],
+    "type" :  ['mandatory', 'notNull',''],
+    "title" :  ['mandatory', 'notNull','length:100'],
+    "startdate" :  ['mandatory', 'notNull','date'],
+    "enddate" :  ['mandatory', 'notNull','date'],
+    "description": ['length:5000','',''],
+    "creatorname": ['notNull','mandatory','dropdown:'+",".join(dfs["user_details"]["Name"].astype(str).tolist())],
+    "createdon": ['notNull','mandatory','followsCondition:createdon<=updatedon'],
+    "updatedon": ['notNull','mandatory','date'],
+    "notetype": ['notNull','mandatory','dropdown:'+",".join(dfs["meeting_type_mapping"]["id"].astype(str).tolist())],
+    "createdby": ['notNull','mandatory','dropdown:'+",".join(dfs["user_details"]["id"].astype(str).tolist())],
+    "updatedby": ['notNull','mandatory','dropdown:'+",".join(dfs["user_details"]["id"].astype(str).tolist())],
+    "ownerid": ['notNull','mandatory','dropdown:'+",".join(dfs["user_details"]["id"].astype(str).tolist())],
+    "accountid": ['notNull','mandatory','dropdown:'+",".join(dfs["Account_plan"]["accountid"].astype(str).tolist())],
+})
+
+task_data = pd.DataFrame({
+    "relatedto" : ['notNull','mandatory',''],
+    "relatedtotypeid" : ['notNull','mandatory','dropdown:2,3,4,5,11'],
+    "relatedtoname" : ['notNull','mandatory',''],
+    "type" :  ['mandatory', 'notNull',''],
+    "title" :  ['mandatory', 'notNull','length:100'],
+    "startdate" :  ['mandatory', 'notNull','date'],
+    "description": ['length:10000','',''],
+    "creatorname": ['notNull','mandatory','dropdown:'+",".join(dfs["user_details"]["Name"].astype(str).tolist())],
+    "createdon": ['notNull','mandatory','followsCondition:createdon<=updatedon'],
+    "updatedon": ['notNull','mandatory','date'],
+    "notetype": ['notNull','mandatory','dropdown:'+",".join(dfs["Task_type"]["id"].astype(str).tolist())],
+    "createdby": ['notNull','mandatory','dropdown:'+",".join(dfs["user_details"]["id"].astype(str).tolist())],
+    "updatedby": ['notNull','mandatory','dropdown:'+",".join(dfs["user_details"]["id"].astype(str).tolist())],
+    "ownerid": ['notNull','mandatory','dropdown:'+",".join(dfs["user_details"]["id"].astype(str).tolist())],
+    "accountid": ['notNull','mandatory','dropdown:'+",".join(dfs["Account_plan"]["accountid"].astype(str).tolist())],
+})
+
 extrafieldchecks = pd.DataFrame({
     "dropdown" : ['dropdown',''],
     "multiselect" : ['multiselect', ''],
@@ -187,6 +240,7 @@ extrafieldchecks = pd.DataFrame({
     "longtext" : ['length:5000', ''],
     "checkbox" : ['dropdown:0,1', 'notNull'],
     "file" : ['', ''],
+    "user" : ['', ''],
     "social_profile" : ['',''],
     # "social_profile" : ['followsPattern:^(?:https?:\/\/|www\.)[^.]+\..{2,}$:^(?:https?:\/\/|www\.)[^.]+\..{2,}$', ''],
 })
@@ -204,11 +258,14 @@ tables = {
     "deal": deal_data,
     "deal_custom_data": deal_custom_field_data,
     "note": note_data,
-    # "note_2": note_data,
+    "note_2": note_data,
     "note_candidate": note_data,
-    "note_company": note_data,
+    "note_candidate_2": note_data,
+    "note_company_2": note_data,
     "note_contact": note_data,
-    "note_job": note_data,
     "note_deal": note_data,
+    "meeting": meeting_data,
+    "task": task_data,
+    # "assignment_notes": note_data,
 }
 

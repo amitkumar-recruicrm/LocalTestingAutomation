@@ -1,3 +1,4 @@
+import difflib
 import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
@@ -50,6 +51,54 @@ def checkif_followsPattern(check,db_name, table_name, column_name, engine, db_ty
     elif db_type == 'postgres':
         query = text(f"select {column_name} from {schema}.{table_name} where {column_name} !~ '{check.split(':')[1]}' and {column_name} != ''")
         print(query)
+    df = pd.read_sql(query, engine)
+    return df[column_name].empty
+
+# returns (column, message) for every column of `table_name` that isn't in `allowed`,
+# suggesting the closest allowed name for likely spelling mistakes; ('ALL', 'OK') if all are valid
+def check_column_names(table_name, tblcol, allowed):
+    allowed_lower = {c.lower(): c for c in allowed}
+    actual = tblcol.loc[tblcol['TABLE_NAME'] == table_name, 'COLUMN_NAME'].tolist()
+    if not actual:
+        return [('ALL', 'ERROR: table not found in DB')]
+    results = []
+    for col in actual:
+        if col.lower() in allowed_lower:
+            continue
+        match = difflib.get_close_matches(col.lower(), allowed_lower.keys(), n=1, cutoff=0.8)
+        if match:
+            results.append((col, f"ERROR: unknown column - did you mean '{allowed_lower[match[0]]}'?"))
+        else:
+            results.append((col, "ERROR: unknown column"))
+    return results or [('ALL', 'OK')]
+
+def _table_source(db_name, table_name, db_type, schema):
+    if db_type == 'MySQL':
+        return f"{db_name}.{table_name}"
+    elif db_type == 'sqlserver':
+        return f"{db_name}.{schema}.{table_name}"
+    elif db_type == 'postgres':
+        return f"{schema}.{table_name}"
+
+# profilelinkedin: every non-empty value must start with https://, contain 'linkedin' (any case) and have no spaces
+def checkif_correctProfilelinkedin(check,db_name, table_name, column_name, engine, db_type = 'sqlserver', schema ='dbo'):
+    source = _table_source(db_name, table_name, db_type, schema)
+    query = text(f"""select {column_name} from {source}
+        where {column_name} is not null and {column_name} != ''
+        and ({column_name} not like 'https://%'
+             or lower({column_name}) not like '%linkedin%'
+             or {column_name} like '% %')""")
+    df = pd.read_sql(query, engine)
+    return df[column_name].empty
+
+# formatted_profile_linkedin: every non-empty value must start with com/,
+# and it must have a value wherever profilelinkedin has a value
+def checkif_correctFPLinkedin(check,db_name, table_name, column_name, engine, db_type = 'sqlserver', schema ='dbo'):
+    source = _table_source(db_name, table_name, db_type, schema)
+    query = text(f"""select {column_name} from {source}
+        where ({column_name} is not null and {column_name} != '' and {column_name} not like 'com/%')
+        or (profilelinkedin is not null and profilelinkedin != ''
+            and ({column_name} is null or {column_name} = ''))""")
     df = pd.read_sql(query, engine)
     return df[column_name].empty
 
