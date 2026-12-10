@@ -15,6 +15,7 @@ candidate_data = pd.DataFrame({
     "locality" : ['','','length:100'],
     "city" : ['','','length:50'],
     "state" : ['','','length:50'],
+    "postal_code" : ['','','length:50'],
     "country" : ['','','length:50'],
     "slug" :      ['unique', 'notNull','mandatory'],
     "emailid"   : ['followsPattern:.*@.*[.].*:%_@%_.%_','',''],
@@ -36,9 +37,11 @@ candidate_data = pd.DataFrame({
     "accountid": ['notNull','mandatory','dropdown:'+",".join(dfs["Account_plan"]["accountid"].astype(str).tolist())],
 })
 
+
 candidate_custom_field_data = pd.DataFrame({
     "import_slug" : ['notNull','mandatory'],
     "candidate_id" : ['notNull','mandatory'], 
+    "accountid" : ['notNull','mandatory']
 })
 
 company_data = pd.DataFrame({
@@ -47,6 +50,9 @@ company_data = pd.DataFrame({
     "industryid" : ['datatype:int', '',''],
     "companyname" : ['mandatory', 'notNull','length:300'],
     "address": ['length:500','',''],
+    "state" : ['','','length:50'],
+    "country" : ['','','length:50'],
+    "postal_code" : ['','','length:50'],
     "createdon": ['notNull','mandatory','followsCondition:createdon<=updatedon'],
     "updatedon": ['notNull','mandatory','date'],
     "createdby": ['notNull','mandatory','dropdown:'+",".join(dfs["user_details"]["id"].astype(str).tolist())],
@@ -67,6 +73,9 @@ contact_data = pd.DataFrame({
     "firstname" : ['notNull','mandatory','length:60'],
     "lastname" : ['','','length:60'],
     "city" : ['','','length:50'],
+    "state" : ['','','length:50'],
+    "country" : ['','','length:50'],
+    "postal_code" : ['','','length:50'],
     "slug" :      ['unique', 'notNull','mandatory'],
     "email"   : ['followsPattern:.*@.*[.].*:%_@%_.%','',''],
     "contactnumber" : ['followsPattern:[0-9]+:%[0-9]%','',''],
@@ -92,7 +101,7 @@ job_data = pd.DataFrame({
     "city" : ['','','length:50'],
     "state" : ['','','length:50'],
     "country" : ['','','length:50'],
-    "postalcode" : ['','','length:20'],
+    "postalcode" : ['','','length:50'],
     "slug" :      ['unique', 'notNull','mandatory'],
     "designation": ['length:100','',''],
     "address": ['length:500','',''],
@@ -103,6 +112,7 @@ job_data = pd.DataFrame({
     "maxexperienceinyears": ['datatype:int','',''],
     "annualsalarymin": ['datatype:float','',''],
     "annualsalarymax": ['datatype:float','',''],
+    "remote": ['dropdown:0,1,2','',''],
     "jobstatus": ['notNull','mandatory','dropdown:'+",".join(dfs["job_status_mapping"]["id"].astype(str).tolist())],
     "createdon": ['notNull','mandatory','followsCondition:createdon<=updatedon'],
     "updatedon": ['notNull','mandatory','date'],
@@ -187,28 +197,30 @@ extrafieldchecks = pd.DataFrame({
     "longtext" : ['length:5000', ''],
     "checkbox" : ['dropdown:0,1', 'notNull'],
     "file" : ['', ''],
+    "user" : ['', ''],
     "social_profile" : ['',''],
     # "social_profile" : ['followsPattern:^(?:https?:\/\/|www\.)[^.]+\..{2,}$:^(?:https?:\/\/|www\.)[^.]+\..{2,}$', ''],
 })
 
 tables = {
-    "candidate": candidate_data, 
-    "candidate_custom_data": candidate_custom_field_data,
-    "company": company_data,
-    "company_custom_data": company_custom_field_data,
-    "contact": contact_data,
-    "contact_custom_data": contact_custom_field_data,
-    "job": job_data,
-    "job_custom_data": job_custom_field_data,
-    "job_assignment": job_assignment_data,
-    "deal": deal_data,
-    "deal_custom_data": deal_custom_field_data,
-    "note": note_data,
+    # "candidate": candidate_data, 
+    # "candidate_custom_data": candidate_custom_field_data,
+    # "company": company_data,
+    # "company_custom_data": company_custom_field_data,
+    # "contact": contact_data,
+    # "contact_custom_data": contact_custom_field_data,
+    # "job": job_data,
+    # "job_custom_data": job_custom_field_data,
+    # "job_assignment": job_assignment_data,
+    # "deal": deal_data,
+    # "deal_custom_data": deal_custom_field_data,
+    # "note": note_data,
     # "note_2": note_data,
-    "note_candidate": note_data,
-    "note_company": note_data,
+    # "note_candidate": note_data,
+    # "note_candidate_2": note_data,
+    "note_company_2": note_data,
     "note_contact": note_data,
-    "note_job": note_data,
     "note_deal": note_data,
+    # "assignment_notes": note_data,
 }
 

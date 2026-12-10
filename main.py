@@ -253,8 +253,8 @@ if tblextrafields.strip():
             # print('1: ', col, ' = ' , custom_tables[record[2]])
             col = 'custcolumn' + str(record[0])
             exists = ((tblcol['TABLE_NAME']==custom_tables[record[2]]) & (tblcol['COLUMN_NAME']==col)).any()
-            print(exists,' - ' ,custom_tables[record[2]] )
-            print(col)
+            # print(exists,' - ' ,custom_tables[record[2]] )
+            # print(col)
             if(exists and check!=''):
                 check = check if check != 'dropdown' and check != 'multiselect' else check+':'+str(record[5])
                 res = globals()["checkif_" + check.split(':')[0]](check,db_name,custom_tables[record[2]], 'custcolumn' + str(record[0]), engine, platform,schema)
