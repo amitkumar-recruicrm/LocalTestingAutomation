@@ -6,7 +6,8 @@ from sqlalchemy import create_engine, text
 # import urllib.parse
 from conditions import *
 from config import mysql_config, sqlserver_config, postgres_config, platform, schema
-from functions import * 
+from functions import *
+from allowed_columns import allowed_columns
 from urllib.parse import quote_plus
 # import sqlite3
 
@@ -78,6 +79,8 @@ resPairsJob = []
 resPairsDeal = []
 resPairsNote = []
 resPairsAssignment = []
+resPairsMeeting = []
+resPairsTask = []
 
 # def checkIfExists(tblname, colname, engine):
 #     if platform == 'MySQL':
@@ -102,6 +105,10 @@ def logToExcel(tblname, col, check, res):
         resPairsDeal.append((col, check, res))
     elif 'note' in tblname :
         resPairsNote.append((col, check, tblname,res))
+    elif tblname == 'meeting':
+        resPairsMeeting.append((col, check, res))
+    elif tblname == 'task':
+        resPairsTask.append((col, check, res))
     
 
 checklog_df = pd.DataFrame()
@@ -109,6 +116,12 @@ checklog_df = pd.DataFrame()
 # This loop checks all non-custom fields -
 for table_name, df in tables.items():
     print('------------'+table_name+'-------------')
+    # check column names first - flags misspelled / extra columns
+    allowed = allowed_columns.get(table_name) or (allowed_columns.get('note') if 'note' in table_name else None)
+    if allowed:
+        for col, message in check_column_names(table_name, tblcol, allowed):
+            print("%s %s %s"%(col, 'columnName', message))
+            logToExcel(table_name, col, 'columnName', message)
     for col, checks in df.items():
         exists = ((tblcol['TABLE_NAME']==table_name) & (tblcol['COLUMN_NAME']==col)).any()
         # print(tblcol['TABLE_NAME'])
@@ -306,7 +319,9 @@ with pd.ExcelWriter(excel_path, engine='xlsxwriter') as writer:
     pd.DataFrame(resPairsJob, columns=['Column', 'Check', 'Result']).to_excel(writer, sheet_name='Job', index=False)  
     pd.DataFrame(resPairsAssignment, columns=['Column', 'Check', 'Result']).to_excel(writer, sheet_name='Assignment', index=False)  
     pd.DataFrame(resPairsDeal, columns=['Column', 'Check', 'Result']).to_excel(writer, sheet_name='deal', index=False)  
-    pd.DataFrame(resPairsNote, columns=['Column', 'Check', 'Table_Name' ,'Result']).to_excel(writer, sheet_name='note', index=False)   
+    pd.DataFrame(resPairsNote, columns=['Column', 'Check', 'Table_Name' ,'Result']).to_excel(writer, sheet_name='note', index=False)
+    pd.DataFrame(resPairsMeeting, columns=['Column', 'Check', 'Result']).to_excel(writer, sheet_name='meeting', index=False)
+    pd.DataFrame(resPairsTask, columns=['Column', 'Check', 'Result']).to_excel(writer, sheet_name='task', index=False)
     # resPairsCompany.to_excel(writer, sheet_name='Contact', index=False)   # Sheet 2
     # resPairsJob.to_excel(writer, sheet_name='Job', index=False)   # Sheet 2
 
